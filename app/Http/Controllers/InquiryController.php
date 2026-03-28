@@ -18,7 +18,13 @@ class InquiryController extends Controller
             [
                 'success' => true,
                 'message' => 'Inquiries fetched successfully',
-                'data' => $inquiries
+                'data' => $inquiries->items(),
+                'pagination' => [
+                    'total' => $inquiries->total(),
+                    'per_page' => $inquiries->perPage(),
+                    'current_page' => $inquiries->currentPage(),
+                    'last_page' => $inquiries->lastPage(),
+                ]
             ],
             200
         );
