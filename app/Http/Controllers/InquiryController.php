@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InquiryController extends Controller
 {
@@ -12,7 +13,15 @@ class InquiryController extends Controller
      */
     public function index()
     {
-        //
+        $inquiries = Inquiry::latest()->paginate(10);
+        return response()->json(
+            [
+                'success' => true,
+                'message' => 'Inquiries fetched successfully',
+                'data' => $inquiries
+            ],
+            200
+        );
     }
 
     /**
@@ -28,7 +37,43 @@ class InquiryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'category' => 'required|string|max:255',
+            'subject' => 'nullable|string|max:255',
+            'message' => 'required|string|max:255',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $inquiry = Inquiry::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'category' => $validated['category'],
+                'subject' => $validated['subject'] ?? null,
+                'message' => $validated['message'],
+                'status' => 'new',
+            ]);
+
+            DB::commit();
+            return response()->json(
+                [
+                    'message' => 'Inquiry created successfully',
+                    'data' => $inquiry
+                ],
+                201
+            );
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return response()->json(
+                [
+                    'message' => 'Inquiry creation failed',
+                    'error' => 'A severe error occurred while creating the inquiry',
+                ],
+                500
+            );
+        }
     }
 
     /**
