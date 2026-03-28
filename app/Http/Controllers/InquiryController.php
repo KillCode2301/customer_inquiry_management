@@ -79,9 +79,26 @@ class InquiryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Inquiry $inquiry)
+    public function show($id)
     {
-        //
+        $inquiry = Inquiry::findOrFail($id);
+
+        if (!$inquiry) {
+            return response()->json(
+                [
+                    'message' => 'Inquiry not found',
+                ],
+                404
+            );
+        }
+
+        return response()->json(
+            [
+                'message' => 'Inquiry fetched successfully',
+                'data' => $inquiry
+            ],
+            200
+        );
     }
 
     /**
