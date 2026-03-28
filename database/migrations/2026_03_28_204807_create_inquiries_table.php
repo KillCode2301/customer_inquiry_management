@@ -1,5 +1,6 @@
 <?php
 
+use App\InquiryCategory;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email');
-            $table->string('category');
+            $table->enum('category', InquiryCategory::values());
             $table->string('subject')->nullable();
             $table->string('message');
             $table->string('status')->default('new');

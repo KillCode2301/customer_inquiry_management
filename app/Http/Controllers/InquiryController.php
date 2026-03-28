@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Inquiry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use App\InquiryCategory;
 
 class InquiryController extends Controller
 {
@@ -44,11 +46,11 @@ class InquiryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'category' => 'required|string|max:255',
-            'subject' => 'nullable|string|max:255',
-            'message' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'category' => ['required', Rule::in(InquiryCategory::values())],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'message' => ['required', 'string', 'min:10'],
         ]);
 
         DB::beginTransaction();
@@ -56,7 +58,7 @@ class InquiryController extends Controller
             $inquiry = Inquiry::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'category' => $validated['category'],
+                'category' => InquiryCategory::from($validated['category'])->value,
                 'subject' => $validated['subject'] ?? null,
                 'message' => $validated['message'],
                 'status' => 'new',
