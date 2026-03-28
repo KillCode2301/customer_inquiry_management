@@ -53,11 +53,13 @@ class InquiryController extends Controller
             'message' => ['required', 'string', 'min:10'],
         ]);
 
+        // Single INSERT today; transaction kept for consistency if create later involves related writes.
         DB::beginTransaction();
         try {
             $inquiry = Inquiry::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
+                // Persist canonical enum string (validation already restricts to these values).
                 'category' => InquiryCategory::from($validated['category'])->value,
                 'subject' => $validated['subject'] ?? null,
                 'message' => $validated['message'],
@@ -89,6 +91,7 @@ class InquiryController extends Controller
      */
     public function show($id)
     {
+        // findOrFail throws ModelNotFoundException → 404; the null check below is unreachable.
         $inquiry = Inquiry::findOrFail($id);
 
         if (!$inquiry) {

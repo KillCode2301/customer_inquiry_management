@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email');
+            // DB enum is fixed at migrate time — new categories need a follow-up migration.
             $table->enum('category', InquiryCategory::values());
             $table->string('subject')->nullable();
             $table->string('message');
